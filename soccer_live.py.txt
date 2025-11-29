@@ -1,0 +1,63 @@
+from flask import Flask, render_template_string
+import webbrowser
+import random
+import threading
+import time
+
+app = Flask(__name__)
+
+HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+<title>Soccer Live Goal Probability</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; }
+  .match { border: 1px solid #ccc; padding: 10px; margin: 10px 0; border-radius: 5px; }
+  .bar { height: 25px; border-radius: 5px; transition: width 0.5s; }
+</style>
+<meta http-equiv="refresh" content="5">
+</head>
+<body>
+<h1>Soccer Live Goal Probability</h1>
+{% for match in matches %}
+<div class="match">
+  <h2>{{match['home_team']}} vs {{match['away_team']}}</h2>
+  <div style="width:100%; background:#ddd;">
+    <div class="bar" style="width: {{match['goal_probability']}}%; background: {{ 'red' if match['goal_probability']>75 else 'orange' if match['goal_probability']>50 else 'green'}};"></div>
+  </div>
+  <p>Goal Probability: {{match['goal_probability']}}%</p>
+</div>
+{% endfor %}
+</body>
+</html>
+"""
+
+# Initial matches
+matches = [
+    {"match_id":1,"home_team":"Team A","away_team":"Team B","goal_probability":30},
+    {"match_id":2,"home_team":"Team C","away_team":"Team D","goal_probability":60},
+    {"match_id":3,"home_team":"Team E","away_team":"Team F","goal_probability":80},
+    {"match_id":4,"home_team":"Team G","away_team":"Team H","goal_probability":45},
+    {"match_id":5,"home_team":"Team I","away_team":"Team J","goal_probability":55},
+]
+
+# Function to update probabilities every 5 seconds
+def update_probabilities():
+    while True:
+        for match in matches:
+            # Randomly simulate probability changes
+            change = random.randint(-5, 5)
+            match['goal_probability'] = max(0, min(100, match['goal_probability'] + change))
+        time.sleep(5)
+
+# Start probability updates in background
+threading.Thread(target=update_probabilities, daemon=True).start()
+
+@app.route("/")
+def home():
+    return render_template_string(HTML, matches=matches)
+
+if __name__ == "__main__":
+    webbrowser.open("http://127.0.0.1:5000")
+    app.run()
